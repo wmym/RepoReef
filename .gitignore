@@ -23,10 +23,10 @@ logs/
 
 # Build artifacts
 *.exe
-zoekt-graph/zoekt-graph
-zoekt-mcp/zoekt-mcp
-zoekt-ui/zoekt-ui
-zoekt-downloader/zoekt-downloader
+services/zoekt-graph/zoekt-graph
+services/zoekt-mcp/zoekt-mcp
+services/zoekt-ui/zoekt-ui
+services/zoekt-downloader/zoekt-downloader
 bin/
 dist/
 

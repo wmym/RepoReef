@@ -28,7 +28,7 @@ The MCP server in this snapshot reports version `1.6.0`. Treat the HTTP and MCP 
 ```text
 GitHub / local archives
         │
-        │  collect.py or Web UI upload
+        │  scripts/collect.py or Web UI upload
         ▼
    repos/  (shallow clones, owner__repo)
         │
@@ -36,7 +36,7 @@ GitHub / local archives
         │
         ├── zoekt-graph build ─► data/graph.db ────► zoekt-graph      :6110
         │
-        └── build_project_index.py ─► data/projects.json
+        └── scripts/build_project_index.py ─► data/projects.json
                                              │
                                              ▼
                                      zoekt-mcp :6080  (/mcp, /metrics)
@@ -67,13 +67,15 @@ The four services are independent Go binaries:
 Build the indexer first. The UI image is based on the indexer image and also copies the graph binary, so order matters.
 
 ```bash
-docker build -t good_project-indexer -f Dockerfile.indexer .
-docker build -t zoekt-graph:latest ./zoekt-graph
-docker build -t zoekt-mcp:latest ./zoekt-mcp
-docker build -t zoekt-ui:latest ./zoekt-ui
+docker build -t good_project-indexer -f deploy/Dockerfile.indexer .
+docker build -t zoekt-graph:latest services/zoekt-graph
+docker build -t zoekt-mcp:latest services/zoekt-mcp
+docker build -t zoekt-ui:latest services/zoekt-ui
 ```
 
-The image tag `good_project-indexer` and the service, container, port, and directory names keep their original identifiers so existing deployments continue to work; see [Name and identifiers](#name-and-identifiers).
+From the repository root, `make images` runs the same four builds in the required order.
+
+The image tag `good_project-indexer`, the Compose service and container names, the ports, and the runtime data directories keep their original identifiers so existing deployments continue to work; see [Name and identifiers](#name-and-identifiers).
 
 ### 2. Collect a small corpus
 
@@ -82,7 +84,7 @@ The collector scans 15 languages and 22 topics, deduplicates the results, and sh
 ```bash
 mkdir -p data/zoekt-index
 export GITHUB_TOKEN=...   # optional, but strongly recommended
-python3 collect.py --data-dir "$PWD" --top 3 --max-size-mb 50
+python3 scripts/collect.py --data-dir "$PWD" --top 3 --max-size-mb 50
 ```
 
 Without a token, GitHub Search is limited to about 10 requests per minute. For networks where GitHub clones are unreliable, pass `--mirror https://your-mirror.example/` as a fallback prefix.
@@ -92,20 +94,20 @@ The collector writes `manifest.json` and `repos/` into the directory given by `-
 ### 3. Build the indexes
 
 ```bash
-bash incremental_index.sh
-docker compose run --rm graph build -repos /repos -db /data/graph.db
-python3 build_project_index.py
+bash scripts/incremental_index.sh
+docker compose -f deploy/docker-compose.yml run --rm graph build -repos /repos -db /data/graph.db
+python3 scripts/build_project_index.py
 ```
 
-- `incremental_index.sh` indexes repositories that do not have a Zoekt shard yet.
-- The `docker compose run` command builds `data/graph.db`; it uses the `graph` service's image and volume mounts.
-- `build_project_index.py` writes `data/projects.json`, the data source for `find_projects`.
+- `scripts/incremental_index.sh` indexes repositories that do not have a Zoekt shard yet.
+- The Compose `run` command builds `data/graph.db`; it uses the `graph` service's image and volume mounts.
+- `scripts/build_project_index.py` writes `data/projects.json`, the data source for `find_projects`.
 
 ### 4. Start the services
 
 ```bash
-docker compose up -d
-docker compose ps
+docker compose -f deploy/docker-compose.yml up -d
+docker compose -f deploy/docker-compose.yml ps
 ```
 
 Open the UI and APIs:
@@ -138,11 +140,11 @@ You do not have to use the GitHub collector. Put Git repositories under `repos/`
 ```bash
 mkdir -p repos data/zoekt-index
 git clone --depth 1 https://github.com/gin-gonic/gin repos/gin-gonic__gin
-bash incremental_index.sh
-docker compose run --rm graph build -repos /repos -db /data/graph.db
+bash scripts/incremental_index.sh
+docker compose -f deploy/docker-compose.yml run --rm graph build -repos /repos -db /data/graph.db
 ```
 
-Zoekt indexing requires the repository's `.git` directory. If you add repositories manually, `find_projects` will be empty until you also provide `manifest.json` entries and run `build_project_index.py`; code search and the graph still work.
+Zoekt indexing requires the repository's `.git` directory. If you add repositories manually, `find_projects` will be empty until you also provide `manifest.json` entries and run `scripts/build_project_index.py`; code search and the graph still work.
 
 ## Use the web UI
 
@@ -181,7 +183,7 @@ Include the `.git` directory in the archive if you want to build a Zoekt index f
 {
   "mcpServers": {
     "reporeef": {
-      "command": "<repo>/zoekt-mcp/zoekt-mcp",
+      "command": "<repo>/services/zoekt-mcp/zoekt-mcp",
       "env": {
         "ZOEKT_URL": "http://localhost:6070",
         "GRAPH_URL": "http://localhost:6110",
@@ -243,7 +245,7 @@ curl -s http://localhost:6090/status
 
 ## Configuration
 
-Docker Compose sets sensible defaults. Override them in `docker-compose.yml` or with environment variables when running the binaries directly.
+Docker Compose sets sensible defaults. Override them in `deploy/docker-compose.yml` or with environment variables when running the binaries directly; `deploy/.env.example` lists the native-run values.
 
 | Variable | Used by | Default | Purpose |
 | --- | --- | --- | --- |
@@ -252,36 +254,36 @@ Docker Compose sets sensible defaults. Override them in `docker-compose.yml` or 
 | `MCP_URL` | ui | `http://localhost:6080` (`http://mcp:6080` in Compose) | MCP service address |
 | `PROJECTS_INDEX` | mcp | `data/projects.json` | Project summary index; hot-reloaded when its mtime changes |
 | `UI_ADDR` | ui | `:6090` | UI listen address |
-| `GP_ROOT` | ui, build_project_index.py | Repository root | Data root containing `repos/` and `data/`; Compose sets `/gp` |
+| `GP_ROOT` | ui, scripts/build_project_index.py | Repository root | Data root containing `repos/` and `data/`; Compose sets `/gp` |
 | `INDEX_MODE` | ui | `auto` | `auto`, `direct`, or `docker`; controls how page-triggered indexing runs |
 | `MANAGE_TOKEN` | ui | Generated `data/manage_token` | Management password |
 | `GRAPH_BIN` | ui | Auto-detected | Path to `zoekt-graph` for the UI's graph rebuild button |
 | `ZOEKT_MCP_HTTP_ADDR` | mcp | unset (stdio) | Set to `:6080` for Streamable HTTP |
-| `GITHUB_TOKEN` | collect.py | unset | Optional GitHub token for the collector |
+| `GITHUB_TOKEN` | scripts/collect.py | unset | Optional GitHub token for the collector |
 
 ## Updating data
 
 New repositories:
 
 ```bash
-python3 collect.py --data-dir "$PWD" --top 30 --max-size-mb 200
-bash incremental_index.sh
+python3 scripts/collect.py --data-dir "$PWD" --top 30 --max-size-mb 200
+bash scripts/incremental_index.sh
 ```
 
 One repository after a pull:
 
 ```bash
-bash update_repo.sh owner__repo
-docker compose run --rm graph build -repos /repos -db /data/graph.db -repo owner__repo
-python3 build_project_index.py
-docker compose restart graph
+bash scripts/update_repo.sh owner__repo
+docker compose -f deploy/docker-compose.yml run --rm graph build -repos /repos -db /data/graph.db -repo owner__repo
+python3 scripts/build_project_index.py
+docker compose -f deploy/docker-compose.yml restart graph
 ```
 
-If you have a native `zoekt-graph` binary and prefer the shell wrappers, `bash build_graph.sh` rebuilds the whole graph and `bash build_graph_one.sh owner__repo` rebuilds one repository. The Docker commands above avoid needing a host binary.
+If you have a native `zoekt-graph` binary and prefer the shell wrappers, `bash scripts/build_graph.sh` rebuilds the whole graph and `bash scripts/build_graph_one.sh owner__repo` rebuilds one repository. The Docker commands above avoid needing a host binary.
 
 ## Offline and air-gapped use
 
-The `zoekt-downloader/` directory contains a Windows downloader with an embedded web page on port `6120`. On an internet-connected Windows machine it can scan GitHub topics and languages, let you select repositories, shallow-clone them, and write a `manifest.json` compatible with `collect.py`. Copy the resulting `repos/` and `manifest.json` into the deployment, then run the normal incremental index and graph commands.
+The `services/zoekt-downloader/` directory contains a Windows downloader with an embedded web page on port `6120`. On an internet-connected Windows machine it can scan GitHub topics and languages, let you select repositories, shallow-clone them, and write a `manifest.json` compatible with `scripts/collect.py`. Copy the resulting `repos/` and `manifest.json` into the deployment, then run the normal incremental index and graph commands.
 
 The Web UI upload path is an alternative for small additions. Upload an archive with `.git` included, build its search index from the management page, and rebuild its graph from the management page or with the Docker command above.
 
@@ -289,28 +291,40 @@ The Web UI upload path is an alternative for small additions. Upload an archive 
 
 ```text
 .
-├── collect.py                  # GitHub collector (language × topic)
-├── build_project_index.py      # Builds data/projects.json for find_projects
-├── incremental_index.sh        # Zoekt index for repositories without shards
-├── index_all.sh                # Full Zoekt index rebuild
-├── update_repo.sh              # Pull and re-index selected repositories
-├── build_graph.sh              # Full graph build (native binary)
-├── build_graph_one.sh          # One-repository graph build (native binary)
-├── Dockerfile.indexer          # Zoekt indexer + webserver image
-├── zoekt.Dockerfile            # Alternative Zoekt image
-├── docker-compose.yml          # Four-service deployment
-├── zoekt-graph/                # tree-sitter graph builder + HTTP API
-├── zoekt-mcp/                  # MCP server
-├── zoekt-ui/                   # Web UI, management, reverse proxy
-├── zoekt-downloader/           # Optional Windows offline downloader
-├── PRD_v1.5.md                 # Historical design notes (not a roadmap)
-├── SPEC_v1.5.md                # Historical technical design
-├── PLAN_v1.5.md                # Historical implementation plan
+├── README.md                   # English README
+├── README.zh-CN.md             # Chinese README
+├── CHANGELOG.md                # Release history
+├── Makefile                    # Build, image, Compose, and data helpers
+├── services/
+│   ├── zoekt-graph/            # tree-sitter graph builder + HTTP API
+│   ├── zoekt-mcp/              # MCP server
+│   ├── zoekt-ui/               # Web UI, management, reverse proxy
+│   └── zoekt-downloader/       # Optional Windows offline downloader
+├── scripts/
+│   ├── collect.py              # GitHub collector (language × topic)
+│   ├── build_project_index.py  # Builds data/projects.json for find_projects
+│   ├── incremental_index.sh    # Zoekt index for repositories without shards
+│   ├── index_all.sh            # Full Zoekt index rebuild
+│   ├── update_repo.sh          # Pull and re-index selected repositories
+│   ├── build_graph.sh          # Full graph build (native binary)
+│   ├── build_graph_one.sh      # One-repository graph build (native binary)
+│   └── start_*.sh, verify_*.sh # Manual start and smoke helpers
+├── deploy/
+│   ├── docker-compose.yml      # Four-service deployment
+│   ├── Dockerfile.indexer      # Zoekt indexer + webserver image
+│   ├── zoekt.Dockerfile        # Alternative Zoekt image
+│   └── .env.example            # Reference environment for native runs
+├── docs/
+│   ├── README.md               # Documentation index
+│   ├── PRD_v1.5.md             # Historical design notes (not a roadmap)
+│   ├── SPEC_v1.5.md            # Historical technical design
+│   ├── PLAN_v1.5.md            # Historical implementation plan
+│   └── README.original.md      # Preserved pre-rename README
 ├── repos/                      # Created at runtime: shallow clones
 └── data/                       # Created at runtime: indexes, graph, token
 ```
 
-The `PRD`, `SPEC`, and `PLAN` files describe earlier internal iterations. They include ideas that are not implemented; treat the code as the source of truth.
+The [docs index](docs/README.md) covers the design history and the preserved original README. The `PRD`, `SPEC`, and `PLAN` files describe earlier internal iterations. They include ideas that are not implemented; treat the code as the source of truth.
 
 ## Name and identifiers
 
@@ -319,7 +333,7 @@ RepoReef is the public name of the project. Runtime identifiers intentionally ke
 - Docker images: `good_project-indexer:latest`, `zoekt-graph:latest`, `zoekt-mcp:latest`, `zoekt-ui:latest`
 - Compose services: `zoekt`, `graph`, `mcp`, `ui`; containers: `gp-zoekt`, `gp-graph`, `gp-mcp`, `gp-ui`
 - Ports: 6070, 6080, 6090, 6110, and 6120 for the Windows downloader
-- Directories and binaries: `zoekt-graph/`, `zoekt-mcp/`, `zoekt-ui/`, `zoekt-downloader/`, `repos/`, `data/`
+- Binaries: `zoekt-graph`, `zoekt-mcp`, `zoekt-ui`, `zoekt-downloader` (sources under `services/`); runtime directories: `repos/`, `data/`
 - Environment variables and data paths: `GP_ROOT`, `ZOEKT_URL`, `GRAPH_URL`, `MCP_URL`, `PROJECTS_INDEX`
 
 Renaming these identifiers is a breaking change for existing deployments, so it should be done as a separate migration rather than as part of the documentation update.
@@ -328,13 +342,13 @@ Renaming these identifiers is a breaking change for existing deployments, so it 
 
 Index size, build time, and query latency depend entirely on the corpus you choose. In the original internal deployment (not included in this repository), 679 repositories produced about 5.3 million symbols and 35 million call edges, and a full graph build took about 47 minutes. A few repositories build in seconds to minutes.
 
-Zoekt indexes are sharded per repository. `incremental_index.sh` only processes repositories without a shard; `index_all.sh` deletes all shards and rebuilds from scratch. Graph builds are transactional per repository, so `-repo owner__repo` updates one repository without touching the rest.
+Zoekt indexes are sharded per repository. `scripts/incremental_index.sh` only processes repositories without a shard; `scripts/index_all.sh` deletes all shards and rebuilds from scratch. Graph builds are transactional per repository, so `-repo owner__repo` updates one repository without touching the rest.
 
 ## Limitations and FAQ
 
-**Does this include example data?** No. The repository contains code, scripts, and docs, not a corpus or prebuilt indexes. Start with a small `collect.py --top` run or your own repositories.
+**Does this include example data?** No. The repository contains code, scripts, and docs, not a corpus or prebuilt indexes. Start with a small `scripts/collect.py --top` run or your own repositories.
 
-**Why is `find_projects` empty?** It needs `data/projects.json`, which `build_project_index.py` builds from `manifest.json` and cloned repositories. Code search and graph queries do not depend on it.
+**Why is `find_projects` empty?** It needs `data/projects.json`, which `scripts/build_project_index.py` builds from `manifest.json` and cloned repositories. Code search and graph queries do not depend on it.
 
 **Why does `find_callers` require a repository?** Calls are resolved syntactically and stored per repository. The same name in two repositories is not treated as the same function, and cross-repository aggregation is intentionally unsupported.
 
@@ -344,11 +358,11 @@ Zoekt indexes are sharded per repository. `incremental_index.sh` only processes 
 
 **Can I expose this to the internet?** The management page uses one shared password over HTTP, and uploaded archives are extracted without a sandbox. Put the UI behind HTTPS and an authenticating reverse proxy, restrict upload access, and do not expose the management endpoints to untrusted users.
 
-**Why do the Docker builds use China mirrors?** `Dockerfile.indexer` and the service Dockerfiles set `GOPROXY=https://goproxy.cn,direct` and replace Debian's APT mirror with a Tsinghua mirror. Change those lines if your network is outside China or you need a different mirror.
+**Why do the Docker builds use China mirrors?** `deploy/Dockerfile.indexer` and the service Dockerfiles set `GOPROXY=https://goproxy.cn,direct` and replace Debian's APT mirror with a Tsinghua mirror. Change those lines if your network is outside China or you need a different mirror.
 
-**Why is there no `LICENSE` file?** The original README and `zoekt-mcp/main.go` declare Apache-2.0, but this snapshot does not contain a `LICENSE` file. Add one before publishing or accepting contributions.
+**Why is there no `LICENSE` file?** The original README and `services/zoekt-mcp/main.go` declare Apache-2.0, but this snapshot does not contain a `LICENSE` file. Add one before publishing or accepting contributions.
 
-**Are there automated tests?** This snapshot has no test suite or CI configuration. The repository includes manual smoke scripts (`test_*.sh`, `test_*.ps1`, `verify_*.sh`); run the ones relevant to your change and describe the verification in your pull request.
+**Are there automated tests?** This snapshot has no test suite or CI configuration. The repository includes manual smoke scripts (`scripts/test_*.sh`, `scripts/test_*.ps1`, `scripts/verify_*.sh`); run the ones relevant to your change and describe the verification in your pull request. `make check` compiles the Python scripts and syntax-checks the shell scripts.
 
 **Why is the UI in Chinese?** The bundled UI strings are Chinese in this snapshot. Contributions that add an English locale or replace hard-coded strings are welcome.
 
@@ -360,13 +374,13 @@ Issues and pull requests are welcome. Keep changes scoped, and do not commit:
 - built binaries or the prebuilt `.exe`
 - tokens, management passwords, or `.env` files
 
-Build the service you changed and run the relevant smoke checks. For new graph languages, extend `zoekt-graph/langs.go`; for MCP tools, extend `zoekt-mcp/main.go`; for UI changes, edit `zoekt-ui/main.go` and `zoekt-ui/static/`.
+Build the service you changed and run the relevant smoke checks. For new graph languages, extend `services/zoekt-graph/langs.go`; for MCP tools, extend `services/zoekt-mcp/main.go`; for UI changes, edit `services/zoekt-ui/main.go` and `services/zoekt-ui/static/`.
 
 The project declares Apache-2.0 but does not yet ship a `LICENSE` file. Add the license file before accepting external contributions so the contribution terms are unambiguous.
 
 ## License
 
-Apache-2.0 is declared in the original README and in `zoekt-mcp/main.go`, but the repository does not include a `LICENSE` file yet. **License status: pending.** Add the Apache-2.0 license text before publishing.
+Apache-2.0 is declared in the original README and in `services/zoekt-mcp/main.go`, but the repository does not include a `LICENSE` file yet. **License status: pending.** Add the Apache-2.0 license text before publishing.
 
 Third-party dependencies keep their own licenses, including Zoekt (Apache-2.0), go-tree-sitter (MIT), mcp-go (MIT), and the SQLite driver used by `zoekt-graph`.
 
