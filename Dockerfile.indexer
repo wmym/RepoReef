@@ -1,0 +1,20 @@
+# zoekt 索引器 + webserver 镜像（good_project-indexer）
+# 提供 zoekt-git-index（建索引）与 zoekt-webserver（搜索服务）
+FROM golang:1.26-bookworm AS builder
+ENV GOPROXY=https://goproxy.cn,direct
+ENV CGO_ENABLED=0
+RUN go install github.com/sourcegraph/zoekt/cmd/zoekt-webserver@latest && \
+    go install github.com/sourcegraph/zoekt/cmd/zoekt-git-index@latest
+
+FROM debian:bookworm-slim
+# 国内网络下官方源极慢，替换为清华镜像（容器内一次性替换，不影响宿主机）
+RUN sed -i 's|deb.debian.org|mirrors.tuna.tsinghua.edu.cn|g' /etc/apt/sources.list.d/debian.sources && \
+    apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates git tini universal-ctags && \
+    ln -s /usr/bin/ctags /usr/local/bin/universal-ctags && \
+    rm -rf /var/lib/apt/lists/*
+COPY --from=builder /go/bin/zoekt-webserver /go/bin/zoekt-git-index /usr/local/bin/
+# zoekt-git-index 需要 git；universal-ctags 使索引携带符号元数据（sym: 语法与符号加权排序）
+# git 索引仓库时默认浅克隆（HEAD 单分支）
+ENTRYPOINT []
+CMD ["zoekt-webserver"]

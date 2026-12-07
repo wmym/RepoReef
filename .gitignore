@@ -1,0 +1,44 @@
+# Runtime data and indexes
+data/
+repos/
+*.zoekt
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+manage_token
+*_token
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs
+*.log
+logs/
+
+# Build artifacts
+*.exe
+zoekt-graph/zoekt-graph
+zoekt-mcp/zoekt-mcp
+zoekt-ui/zoekt-ui
+zoekt-downloader/zoekt-downloader
+bin/
+dist/
+
+# Python and Go caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
