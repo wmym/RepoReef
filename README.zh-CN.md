@@ -193,7 +193,9 @@ Zoekt 索引要求仓库保留 `.git` 目录。手工添加仓库时，`find_pro
 
 这是内置 UI 在三个仓库的样例库上的检索效果；样例库只为截图创建，不随仓库提供。当前 UI 文案为中文；背后的服务与上文章节描述一致。
 
-**宣传视频：** [RepoReef-promo-1080p.mp4](https://github.com/wmym/RepoReef/releases/download/v0.1.2/RepoReef-promo-1080p.mp4) —— 43 秒，1080p，无声。
+![RepoReef 宣传片预览：项目定位、架构、搜索界面与 MCP 工具](docs/assets/promo-preview.gif)
+
+**宣传视频：** [RepoReef-promo-1080p.mp4](https://github.com/wmym/RepoReef/releases/download/v0.1.2/RepoReef-promo-1080p.mp4) —— 完整版 1080p 下载（43 秒，无声）。
 
 - **搜索**：支持 `sym:Name`、`repo:name`、`lang:go`、`file:pattern`、精确短语、正则和 `-term` 排除；可切换全部 / 仅代码 / 仅文档。
 - **仓库**：浏览已索引仓库，按名称过滤。
