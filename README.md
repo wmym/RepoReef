@@ -9,6 +9,8 @@
 
 > **Give your coding agent a private, searchable library of reference code — the repositories you trust, exposed as 9 MCP tools.**
 
+![RepoReef promo: what it is, the architecture, the search UI and the MCP tools](docs/assets/promo-preview.gif)
+
 - **Curated, not crawled.** You choose the repositories; RepoReef indexes them locally and ships no corpus.
 - **Search plus structure.** Zoekt trigram search for text and regex, tree-sitter call graphs for definitions, callers, and callees, and project discovery across the collection.
 - **Agent-ready.** Nine MCP tools over Streamable HTTP or stdio for Claude Code, Cursor, and custom agents, plus HTTP APIs and a web UI for people.
@@ -192,8 +194,6 @@ Zoekt indexing requires the repository's `.git` directory. If you add repositori
 ![RepoReef web UI searching a sample library for backoff](docs/assets/ui-search.png)
 
 The bundled UI searching a three-repository sample library created for this screenshot, not shipped with the repository. UI strings are Chinese-only in this snapshot; the services behind it are the ones described above.
-
-![RepoReef promo: what it is, the architecture, the search UI and the MCP tools](docs/assets/promo-preview.gif)
 
 **Promo video:** [RepoReef-promo-1080p.mp4](https://github.com/wmym/RepoReef/releases/download/v0.1.2/RepoReef-promo-1080p.mp4) — full 1080p download, 43 s, silent.
 

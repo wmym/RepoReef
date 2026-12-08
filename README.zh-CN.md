@@ -9,6 +9,8 @@
 
 > **给你正在使用的 coding agent 一个私有、可检索的参考代码库：由你挑选的仓库，通过 9 个 MCP 工具直接调用。**
 
+![RepoReef 宣传片预览：项目定位、架构、搜索界面与 MCP 工具](docs/assets/promo-preview.gif)
+
 - **精选，而非全网抓取。** 收录哪些仓库由你决定；RepoReef 在本地建索引，不附带任何语料。
 - **检索 + 结构。** Zoekt trigram 负责文本与正则搜索，tree-sitter 调用图提供定义、调用者与被调用者，项目索引负责在库内发现项目。
 - **Agent 可直接接入。** 9 个 MCP 工具支持 Streamable HTTP 与 stdio，可接 Claude Code、Cursor 和自建 agent；同时保留 HTTP API 与 Web UI 供人使用。
@@ -192,8 +194,6 @@ Zoekt 索引要求仓库保留 `.git` 目录。手工添加仓库时，`find_pro
 ![RepoReef Web UI 搜索 backoff 的样例库](docs/assets/ui-search.png)
 
 这是内置 UI 在三个仓库的样例库上的检索效果；样例库只为截图创建，不随仓库提供。当前 UI 文案为中文；背后的服务与上文章节描述一致。
-
-![RepoReef 宣传片预览：项目定位、架构、搜索界面与 MCP 工具](docs/assets/promo-preview.gif)
 
 **宣传视频：** [RepoReef-promo-1080p.mp4](https://github.com/wmym/RepoReef/releases/download/v0.1.2/RepoReef-promo-1080p.mp4) —— 完整版 1080p 下载（43 秒，无声）。
 
