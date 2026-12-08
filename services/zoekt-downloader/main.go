@@ -1,4 +1,4 @@
-// zoekt-downloader: 独立的 Windows 项目下载工具（配合 good_project 代码搜索引擎使用）。
+// zoekt-downloader: 独立的 Windows 项目下载工具（配合 RepoReef 代码搜索引擎使用）。
 //
 // 使用场景: 在有外网的 Windows 机器上运行，扫描 GitHub TOP 项目并勾选下载，
 // 然后把 repos/ 目录 + manifest.json 拷贝到内网部署目录（$GP_ROOT）下，

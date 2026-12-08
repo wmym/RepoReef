@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. This project does not yet follow a strict semantic-versioning policy for the service binaries; release tags describe the repository snapshot.
 
+## v0.1.2 - 2026-12-08
+
+### Changed
+
+- Unified user-facing branding to RepoReef: the web UI title and sidebar, the downloader page title, the MCP server name and instructions, the collector user agent, and the Compose header comment.
+- README badges now state Go 1.26+, matching the graph service build toolchain. Refreshed the UI screenshot against sample repositories.
+- Technical identifiers remain unchanged for deployment compatibility: the `good_project-indexer` image tag, `zoekt-*` binaries, `gp-*` containers, `GP_ROOT`, and the runtime data directories.
+
+### Verification
+
+- `go build ./...` in all four service modules.
+- Native smoke test of the four services against a small sample corpus.
+- UI screenshot regenerated from the running services with Playwright and Chromium.
+- Markdown lint and local link checks on the primary documentation.
+
 ## v0.1.1 - 2026-12-07
 
 ### Changed

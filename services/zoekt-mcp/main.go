@@ -1324,10 +1324,10 @@ func firstN(ss []string, n int) []string {
 // ---------------------------------------------------------------------------
 
 func newServer() *server.MCPServer {
-	s := server.NewMCPServer("zoekt-mcp", version,
+	s := server.NewMCPServer("reporeef", version,
 		server.WithToolCapabilities(false),
 		server.WithInstructions(
-			"Search engine for a curated collection of high-quality open-source projects "+
+			"RepoReef reference search for a curated collection of high-quality open-source projects "+
 				"(GitHub top projects across languages/domains). "+
 				"Recommended workflow: 1) find_projects to discover which repos fit your task "+
 				"(matches README/description/topics, e.g. query='async rpc framework'); "+

@@ -1,4 +1,4 @@
-# Good Project — 服务编排（Docker 交付）
+# RepoReef — 服务编排（Docker 交付）
 #
 # 前置: 四个镜像已构建（zoekt-ui / zoekt-mcp / zoekt-graph / good_project-indexer），
 #       且 ../data/ 下已有索引数据（见 README「数据准备」）。

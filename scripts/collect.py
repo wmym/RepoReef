@@ -52,7 +52,7 @@ class GitHubClient:
 
     def _headers(self):
         h = {"Accept": "application/vnd.github+json",
-             "User-Agent": "good-project-collector/1.0"}
+             "User-Agent": "reporeef-collector/1.0"}
         if self.token:
             h["Authorization"] = f"Bearer {self.token}"
         return h

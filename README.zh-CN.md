@@ -3,7 +3,7 @@
 **GoodProjectBackup** — 面向 AI 编码助手的自托管外部代码参考库。
 
 [![Release](https://img.shields.io/github/v/release/wmym/RepoReef?style=flat-square&color=f0a63c)](https://github.com/wmym/RepoReef/releases)
-[![Go 1.25+](https://img.shields.io/badge/Go-1.25%2B-00ADD8?style=flat-square&logo=go&logoColor=white)](services/zoekt-graph/go.mod)
+[![Go 1.26+](https://img.shields.io/badge/Go-1.26%2B-00ADD8?style=flat-square&logo=go&logoColor=white)](services/zoekt-graph/go.mod)
 [![MCP: 9 tools](https://img.shields.io/badge/MCP-9%20tools-6E56CF?style=flat-square)](#mcp-工具)
 [![License: pending](https://img.shields.io/badge/License-pending-lightgrey?style=flat-square)](#许可证)
 
@@ -13,7 +13,7 @@
 - **检索 + 结构。** Zoekt trigram 负责文本与正则搜索，tree-sitter 调用图提供定义、调用者与被调用者，项目索引负责在库内发现项目。
 - **Agent 可直接接入。** 9 个 MCP 工具支持 Streamable HTTP 与 stdio，可接 Claude Code、Cursor 和自建 agent；同时保留 HTTP API 与 Web UI 供人使用。
 
-RepoReef（原名 Good Project）把一组手工挑选的 Git 仓库变成外部参考层。它不是又一个通用代码搜索引擎，也不使用语义或向量检索：搜索是词法的（Zoekt trigram）和结构的（tree-sitter 调用图）。把你信任的代码放进来，再让 agent 回答：这些项目是怎么解决眼前这个问题的？
+RepoReef 把一组手工挑选的 Git 仓库变成外部参考层。它不是又一个通用代码搜索引擎，也不使用语义或向量检索：搜索是词法的（Zoekt trigram）和结构的（tree-sitter 调用图）。把你信任的代码放进来，再让 agent 回答：这些项目是怎么解决眼前这个问题的？
 
 它补足 codegraph 类工具：后者解释你自己的代码库，RepoReef 回答另一个问题——可信的外部项目是怎么做的。
 
@@ -191,7 +191,7 @@ Zoekt 索引要求仓库保留 `.git` 目录。手工添加仓库时，`find_pro
 
 ![RepoReef Web UI 搜索 backoff 的样例库](docs/assets/ui-search.png)
 
-这是内置 UI 在三个仓库的样例库上的检索效果；样例库只为截图创建，不随仓库提供。当前 UI 文案为中文，侧栏仍显示旧品牌 `GOOD_PROJECT`；背后的服务与上文章节描述一致。
+这是内置 UI 在三个仓库的样例库上的检索效果；样例库只为截图创建，不随仓库提供。当前 UI 文案为中文；背后的服务与上文章节描述一致。
 
 - **搜索**：支持 `sym:Name`、`repo:name`、`lang:go`、`file:pattern`、精确短语、正则和 `-term` 排除；可切换全部 / 仅代码 / 仅文档。
 - **仓库**：浏览已索引仓库，按名称过滤。
@@ -381,6 +381,7 @@ RepoReef 是项目的公开名称。运行时标识有意沿用旧名，以免�
 - 端口：6070、6080、6090、6110，Windows 下载工具为 6120
 - 二进制：`zoekt-graph`、`zoekt-mcp`、`zoekt-ui`、`zoekt-downloader`（源码在 `services/` 下）；运行时目录：`repos/`、`data/`
 - 环境变量与数据路径：`GP_ROOT`、`ZOEKT_URL`、`GRAPH_URL`、`MCP_URL`、`PROJECTS_INDEX`
+- 向客户端上报的 MCP 实现名：`reporeef`；二进制与容器仍为 `zoekt-mcp` / `gp-mcp`
 
 这些标识的改名对现有部署是破坏性变更，应作为独立迁移处理，不随文档更新一起做。
 

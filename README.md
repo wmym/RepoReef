@@ -3,7 +3,7 @@
 **GoodProjectBackup** — a curated, self-hosted reference library of external code for AI coding agents.
 
 [![Release](https://img.shields.io/github/v/release/wmym/RepoReef?style=flat-square&color=f0a63c)](https://github.com/wmym/RepoReef/releases)
-[![Go 1.25+](https://img.shields.io/badge/Go-1.25%2B-00ADD8?style=flat-square&logo=go&logoColor=white)](services/zoekt-graph/go.mod)
+[![Go 1.26+](https://img.shields.io/badge/Go-1.26%2B-00ADD8?style=flat-square&logo=go&logoColor=white)](services/zoekt-graph/go.mod)
 [![MCP: 9 tools](https://img.shields.io/badge/MCP-9%20tools-6E56CF?style=flat-square)](#mcp-tools)
 [![License: pending](https://img.shields.io/badge/License-pending-lightgrey?style=flat-square)](#license)
 
@@ -13,7 +13,7 @@
 - **Search plus structure.** Zoekt trigram search for text and regex, tree-sitter call graphs for definitions, callers, and callees, and project discovery across the collection.
 - **Agent-ready.** Nine MCP tools over Streamable HTTP or stdio for Claude Code, Cursor, and custom agents, plus HTTP APIs and a web UI for people.
 
-RepoReef — previously known as Good Project — turns a hand-picked set of Git repositories into an external reference layer. It is not another general-purpose code search engine, and it does not use semantic or vector retrieval: search is lexical (Zoekt trigrams) and structural (tree-sitter call graphs). Point it at the code you trust, then ask your agent how that code solved the problem in front of you.
+RepoReef turns a hand-picked set of Git repositories into an external reference layer. It is not another general-purpose code search engine, and it does not use semantic or vector retrieval: search is lexical (Zoekt trigrams) and structural (tree-sitter call graphs). Point it at the code you trust, then ask your agent how that code solved the problem in front of you.
 
 It complements codegraph-style tools that explain your own codebase by answering a different question: what do trusted external projects do?
 
@@ -191,7 +191,7 @@ Zoekt indexing requires the repository's `.git` directory. If you add repositori
 
 ![RepoReef web UI searching a sample library for backoff](docs/assets/ui-search.png)
 
-The bundled UI searching a three-repository sample library created for this screenshot, not shipped with the repository. UI strings are Chinese-only in this snapshot, and the sidebar still shows the legacy `GOOD_PROJECT` brand; the services behind it are the ones described above.
+The bundled UI searching a three-repository sample library created for this screenshot, not shipped with the repository. UI strings are Chinese-only in this snapshot; the services behind it are the ones described above.
 
 - **Search**: query syntax includes `sym:Name`, `repo:name`, `lang:go`, `file:pattern`, quoted phrases, regular expressions, and `-term` exclusion. The scope selector limits results to code or documentation.
 - **Repositories**: browse indexed repositories and filter by name.
@@ -381,6 +381,7 @@ RepoReef is the public name of the project. Runtime identifiers intentionally ke
 - Ports: 6070, 6080, 6090, 6110, and 6120 for the Windows downloader
 - Binaries: `zoekt-graph`, `zoekt-mcp`, `zoekt-ui`, `zoekt-downloader` (sources under `services/`); runtime directories: `repos/`, `data/`
 - Environment variables and data paths: `GP_ROOT`, `ZOEKT_URL`, `GRAPH_URL`, `MCP_URL`, `PROJECTS_INDEX`
+- MCP implementation name reported to clients: `reporeef`; the binary and container remain `zoekt-mcp` / `gp-mcp`
 
 Renaming these identifiers is a breaking change for existing deployments, so it should be done as a separate migration rather than as part of the documentation update.
 
