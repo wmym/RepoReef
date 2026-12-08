@@ -2,6 +2,8 @@
 
 Start with the root [README](../README.md) or its [Chinese version](../README.zh-CN.md) for installation, configuration, and the MCP tools.
 
+The diagrams and screenshots used by both READMEs live in [`assets/`](assets/): the architecture SVG and a real screenshot of the bundled web UI running on sample data.
+
 ## Design history
 
 These files come from earlier internal iterations. They record the reasoning behind the current implementation, but they also contain ideas that were never built. Treat the code as the source of truth.

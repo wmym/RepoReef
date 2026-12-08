@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 780" width="1440" height="780" role="img" aria-labelledby="title desc">
+  <title id="title">RepoReef architecture</title>
+  <desc id="desc">Git repositories are collected into a local repos directory, indexed by Zoekt, a tree-sitter call graph, and a project index, then served by the Zoekt webserver, graph service, MCP server, and web UI to developers and AI coding agents.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#f0a63c"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7ec8b8"/>
+    </marker>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#f0a63c" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+    <style>
+      .title { font: 700 30px 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #ece5d8; }
+      .subtitle { font: 400 13.5px 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #93897a; }
+      .col { font: 700 11px 'Cascadia Code', Consolas, 'Courier New', monospace; fill: #f0a63c; letter-spacing: 2px; }
+      .box { fill: #171511; stroke: #2c2820; stroke-width: 1.2; }
+      .box-soft { fill: #1e1b16; stroke: #2c2820; stroke-width: 1; }
+      .box-accent { fill: rgba(240,166,60,0.07); stroke: rgba(240,166,60,0.55); stroke-width: 1.4; }
+      .box-mcp { fill: rgba(126,200,184,0.06); stroke: rgba(126,200,184,0.5); stroke-width: 1.4; }
+      .name { font: 600 16px 'Cascadia Code', Consolas, 'Courier New', monospace; fill: #ece5d8; }
+      .name-sm { font: 600 13.5px 'Cascadia Code', Consolas, 'Courier New', monospace; fill: #ece5d8; }
+      .desc { font: 400 12px 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #93897a; }
+      .desc-sm { font: 400 11px 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #93897a; }
+      .port { font: 600 12.5px 'Cascadia Code', Consolas, 'Courier New', monospace; fill: #f0a63c; }
+      .label { font: 600 11px 'Cascadia Code', Consolas, 'Courier New', monospace; fill: #7ec8b8; letter-spacing: 1px; }
+      .note { font: 400 12.5px 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #93897a; }
+      .note b { font-weight: 600; fill: #ece5d8; }
+      .chip { fill: #1e1b16; stroke: #2c2820; stroke-width: 1; }
+      .chip-text { font: 500 11.5px 'Cascadia Code', Consolas, 'Courier New', monospace; fill: #a8c878; }
+      .line { stroke: #f0a63c; stroke-width: 1.4; fill: none; marker-end: url(#arrow); }
+      .line-cyan { stroke: #7ec8b8; stroke-width: 1.4; fill: none; marker-end: url(#arrow-cyan); }
+      .hline { stroke: #3a3428; stroke-width: 1.2; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1440" height="780" fill="#0f0e0c"/>
+  <rect width="1440" height="780" fill="url(#grid)"/>
+  <circle cx="1120" cy="40" r="260" fill="#f0a63c" opacity="0.035"/>
+
+  <text x="40" y="56" class="title">RepoReef architecture</text>
+  <text x="40" y="80" class="subtitle">A self-hosted, MCP-native reference layer for AI coding agents</text>
+  <text x="1400" y="56" text-anchor="end" class="label">v0.1.x</text>
+
+  <text x="40" y="126" class="col">DATA SOURCES</text>
+  <text x="410" y="126" class="col">COLLECTION &amp; INDEXING</text>
+  <text x="828" y="126" class="col">SERVICES</text>
+  <text x="1190" y="126" class="col">CONSUMERS</text>
+
+  <!-- sources -->
+  <rect class="box" x="40" y="146" width="96" height="104" rx="10"/>
+  <text x="88" y="185" text-anchor="middle" class="name-sm">GitHub</text>
+  <text x="88" y="205" text-anchor="middle" class="desc-sm">collect.py</text>
+  <text x="88" y="221" text-anchor="middle" class="desc-sm">topics × langs</text>
+
+  <rect class="box" x="147" y="146" width="96" height="104" rx="10"/>
+  <text x="195" y="185" text-anchor="middle" class="name-sm">Local Git</text>
+  <text x="195" y="205" text-anchor="middle" class="desc-sm">owner__repo</text>
+
+  <rect class="box" x="254" y="146" width="96" height="104" rx="10"/>
+  <text x="302" y="185" text-anchor="middle" class="name-sm">Archives</text>
+  <text x="302" y="205" text-anchor="middle" class="desc-sm">.zip</text>
+  <text x="302" y="221" text-anchor="middle" class="desc-sm">.tar.gz</text>
+
+  <path class="hline" d="M88 250 V280"/>
+  <path class="hline" d="M195 250 V280"/>
+  <path class="hline" d="M302 250 V280"/>
+  <path class="hline" d="M40 280 H350"/>
+
+  <rect class="box-accent" x="40" y="280" width="310" height="96" rx="10"/>
+  <text x="60" y="317" class="name">repos/</text>
+  <text x="60" y="340" class="desc">shallow Git clones · owner__repo</text>
+  <text x="60" y="358" class="desc">manifest.json keeps project metadata</text>
+
+  <!-- indexing -->
+  <rect class="box" x="410" y="146" width="350" height="90" rx="10"/>
+  <text x="430" y="180" class="name">Zoekt index</text>
+  <text x="430" y="201" class="desc">zoekt-git-index → trigram shards</text>
+  <text x="430" y="218" class="desc">full-text, regex, sym: / repo: / lang:</text>
+
+  <rect class="box" x="410" y="258" width="350" height="90" rx="10"/>
+  <text x="430" y="292" class="name">Call graph</text>
+  <text x="430" y="313" class="desc">tree-sitter → SQLite (12 languages)</text>
+  <text x="430" y="330" class="desc">definitions, calls, imports per repository</text>
+
+  <rect class="box" x="410" y="370" width="350" height="90" rx="10"/>
+  <text x="430" y="404" class="name">Project index</text>
+  <text x="430" y="425" class="desc">README, topics, stars, description</text>
+  <text x="430" y="442" class="desc">build_project_index.py → projects.json</text>
+
+  <path class="hline" d="M350 328 H380"/>
+  <path class="line" d="M380 328 V191 H410"/>
+  <path class="line" d="M380 328 V303 H410"/>
+  <path class="line" d="M380 328 V415 H410"/>
+
+  <!-- services panel -->
+  <rect x="820" y="140" width="330" height="448" rx="14" fill="rgba(23,21,17,0.55)" stroke="#2c2820" stroke-width="1.2"/>
+  <text x="852" y="170" class="desc-sm">four independent Go services</text>
+
+  <rect class="box" x="836" y="184" width="298" height="76" rx="9"/>
+  <text x="852" y="213" class="name-sm">zoekt-webserver</text>
+  <text x="1118" y="213" text-anchor="end" class="port">:6070</text>
+  <text x="852" y="237" class="desc">full-text / regex search API</text>
+
+  <rect class="box" x="836" y="272" width="298" height="76" rx="9"/>
+  <text x="852" y="301" class="name-sm">zoekt-graph</text>
+  <text x="1118" y="301" text-anchor="end" class="port">:6110</text>
+  <text x="852" y="325" class="desc">callers · callees · file outlines</text>
+
+  <rect class="box-mcp" x="836" y="360" width="298" height="94" rx="9"/>
+  <text x="852" y="389" class="name-sm">zoekt-mcp</text>
+  <text x="1118" y="389" text-anchor="end" class="port">:6080</text>
+  <text x="852" y="413" class="desc">9 tools · Streamable HTTP / stdio</text>
+  <text x="852" y="434" class="desc">wraps search + graph + project discovery</text>
+
+  <rect class="box" x="836" y="466" width="298" height="98" rx="9"/>
+  <text x="852" y="495" class="name-sm">zoekt-ui</text>
+  <text x="1118" y="495" text-anchor="end" class="port">:6090</text>
+  <text x="852" y="519" class="desc">search · graph · monitor · manage</text>
+  <text x="852" y="540" class="desc">reverse-proxies the other services</text>
+
+  <path class="line" d="M760 191 H820"/>
+  <path class="line" d="M760 303 H820"/>
+  <path class="line" d="M760 415 H820"/>
+
+  <!-- consumers -->
+  <rect class="box" x="1190" y="204" width="210" height="128" rx="10"/>
+  <text x="1210" y="239" class="name-sm">Developers</text>
+  <text x="1210" y="263" class="desc">Web UI</text>
+  <text x="1210" y="281" class="desc">HTTP APIs</text>
+  <text x="1210" y="305" class="desc-sm">search, browse, manage</text>
+
+  <rect class="box" x="1190" y="390" width="210" height="150" rx="10"/>
+  <text x="1210" y="425" class="name-sm">AI coding agents</text>
+  <text x="1210" y="449" class="desc">Claude Code</text>
+  <text x="1210" y="467" class="desc">Cursor</text>
+  <text x="1210" y="485" class="desc">custom MCP clients</text>
+  <text x="1210" y="509" class="desc-sm">discover → docs → code → graph</text>
+
+  <path class="line" d="M1150 268 H1190"/>
+  <text x="1168" y="259" text-anchor="middle" class="label">HTTP</text>
+  <path class="line-cyan" d="M1150 468 H1190"/>
+  <text x="1168" y="459" text-anchor="middle" class="label">MCP</text>
+
+  <!-- footer -->
+  <rect x="40" y="646" width="1360" height="86" rx="12" fill="#171511" stroke="#2c2820" stroke-width="1.2"/>
+  <text x="64" y="680" class="note"><tspan style="font-weight:600;fill:#ece5d8">Runs on your infrastructure.</tspan> No hosted search service and no bundled corpus — you choose the repositories.</text>
+  <text x="64" y="704" class="desc-sm">Zoekt trigram search · tree-sitter call graph · project discovery · 9 MCP tools</text>
+  <rect class="chip" x="1012" y="666" width="176" height="30" rx="15"/>
+  <text x="1100" y="686" text-anchor="middle" class="chip-text">self-hosted</text>
+  <rect class="chip" x="1200" y="666" width="176" height="30" rx="15"/>
+  <text x="1288" y="686" text-anchor="middle" class="chip-text">MCP-native</text>
+</svg>

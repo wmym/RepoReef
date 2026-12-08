@@ -1,12 +1,69 @@
 # RepoReef
 
-**GoodProjectBackup** — a curated home for good projects: self-hosted code search, call graphs, project discovery, and an MCP server for AI coding agents.
+**GoodProjectBackup** — a curated, self-hosted reference library of external code for AI coding agents.
 
-RepoReef — previously known as Good Project — turns a curated set of Git repositories into a private reference library. It indexes source code with [Zoekt](https://github.com/sourcegraph/zoekt), extracts symbols and call relationships with tree-sitter, and exposes the result through a web UI, HTTP APIs, and a Model Context Protocol (MCP) server.
+[![Release](https://img.shields.io/github/v/release/wmym/RepoReef?style=flat-square&color=f0a63c)](https://github.com/wmym/RepoReef/releases)
+[![Go 1.25+](https://img.shields.io/badge/Go-1.25%2B-00ADD8?style=flat-square&logo=go&logoColor=white)](services/zoekt-graph/go.mod)
+[![MCP: 9 tools](https://img.shields.io/badge/MCP-9%20tools-6E56CF?style=flat-square)](#mcp-tools)
+[![License: pending](https://img.shields.io/badge/License-pending-lightgrey?style=flat-square)](#license)
 
-It is built for teams that want their own collection of high-quality open-source code to consult, either by hand or from an AI coding assistant, without sending source code to a hosted service.
+> **Give your coding agent a private, searchable library of reference code — the repositories you trust, exposed as 9 MCP tools.**
 
-This repository does **not** ship a code corpus. You choose the repositories to collect (or upload your own), then build the indexes.
+- **Curated, not crawled.** You choose the repositories; RepoReef indexes them locally and ships no corpus.
+- **Search plus structure.** Zoekt trigram search for text and regex, tree-sitter call graphs for definitions, callers, and callees, and project discovery across the collection.
+- **Agent-ready.** Nine MCP tools over Streamable HTTP or stdio for Claude Code, Cursor, and custom agents, plus HTTP APIs and a web UI for people.
+
+RepoReef — previously known as Good Project — turns a hand-picked set of Git repositories into an external reference layer. It is not another general-purpose code search engine, and it does not use semantic or vector retrieval: search is lexical (Zoekt trigrams) and structural (tree-sitter call graphs). Point it at the code you trust, then ask your agent how that code solved the problem in front of you.
+
+It complements codegraph-style tools that explain your own codebase by answering a different question: what do trusted external projects do?
+
+## Why RepoReef
+
+Most code intelligence tools answer questions about the code you already have. RepoReef answers questions about code you deliberately bring in as a reference.
+
+| | RepoReef | codegraph / code-search tools | GitHub code search | Sourcegraph |
+| --- | --- | --- | --- | --- |
+| Question it answers | "How did a trusted project solve this?" | "How does this codebase work?" | "Where does this string appear on GitHub?" | "Where is this symbol used across our org?" |
+| Corpus | Repositories you curate | Usually the repository you are working in | Public GitHub | Your organization's repositories |
+| Structure | Trigram text search plus a per-repository tree-sitter call graph | Symbols, references, and impact analysis for one project | Text and regex matches | Code intelligence, references, and search |
+| Agent access | 9 MCP tools, Streamable HTTP or stdio | Editor and CLI integrations | Web UI and REST API | APIs and enterprise integrations |
+| Hosting | Self-hosted; source stays on your network | Usually local | Hosted | Self-hosted or hosted enterprise |
+
+**vs. codegraph / code-search tools.** They are strongest when the question is about your own repository: find a symbol, list callers, estimate impact. RepoReef is not a replacement for that index. It gives the agent a second corpus — external projects you trust — and keeps call graphs scoped per repository, because `Parse` in one project is not the same function as `Parse` in another.
+
+**vs. GitHub code search.** GitHub search is broad, hosted, and text-first. It does not expose a curated local corpus or a per-repository call graph, and its API is not shaped around an agent's reference-reading workflow. RepoReef can index repositories collected from GitHub, but search, ranking, and project discovery stay on your machine.
+
+**vs. Sourcegraph.** Sourcegraph is built to navigate a large organization's internal code with deep code intelligence and enterprise controls. RepoReef is smaller in scope: a deliberate collection of reference repositories, packaged as an MCP-native layer that is easy to attach to a coding agent. They serve different corpora and different questions.
+
+## Use cases
+
+- **Give an agent reference implementations.** The agent calls `find_projects` to shortlist a repository, `search_docs` to understand its approach, and `search_code` to pull the implementation. It reads external code the same way it reads yours.
+- **Compare how different projects use an API.** Search the same idiom across Go, Python, and TypeScript repositories; `repo:`, `lang:`, and `file:` filters keep results narrow. Useful for retry/backoff, context cancellation, connection pools, and similar patterns.
+- **Build a private team reference library.** Curate internal mirrors, vendor forks, or past projects, then expose them over MCP without sending source to a hosted service. The corpus is whatever you put in `repos/`.
+- **Read a topic end to end.** `read_topic` returns an ordered reading list across repositories, and `search_docs` finds design notes and READMEs before you dive into code.
+- **Follow a call path inside one project.** `file_outline` summarizes a file, `get_file` reads a line range, and `find_callers` / `find_callees` walk that repository's call graph.
+- **Work air-gapped.** Collect repositories on a connected Windows machine with `services/zoekt-downloader/`, carry `repos/` and `manifest.json` inside, then build the indexes locally.
+
+### What an agent gets back
+
+A trimmed `search_code` response from the sample library used in the screenshot below (stdio transport, `query: "backoff"`, three results requested):
+
+```text
+query: backoff | showing 3 files, 8 matched lines | ranked by: zoekt + symbol-definition (RRF)
+
+### go-retry-backoff / backoff.go (Go)
+  L1: // Package retry provides exponential backoff helpers for Go services.
+  L26: // Backoff returns the delay before the given attempt (0-based).
+  L28: func (p Policy) Backoff(attempt int) time.Duration {
+  L43: // Sleep waits for the backoff delay of the given attempt or until done closes.
+  L45:   timer := time.NewTimer(p.Backoff(attempt))
+
+### ts-fetch-client / src/retry.ts (TypeScript)
+  L15: export function backoffDelay(attempt: number, opts: RetryOptions = DEFAULTS): number {
+  L48:     await sleep(backoffDelay(attempt, options), init.signal ?? undefined);
+```
+
+The agent can then call `get_file` for the full source or `find_callers` to see where a symbol is used inside that repository.
 
 ## Features
 
@@ -15,7 +72,7 @@ This repository does **not** ship a code corpus. You choose the repositories to 
 | Full-text and regex search | Zoekt trigram index with `sym:`, `repo:`, `lang:`, and `file:` queries; switch between all files, code only, or documentation only in the UI |
 | Code graph | tree-sitter extracts definitions, calls, and imports for 12 languages into SQLite; query callers, callees, file outlines, and repository symbol maps |
 | Project discovery | `find_projects` ranks repositories by metadata, README content, topics, and stars so an agent can pick a reference project before reading code |
-| MCP server | Streamable HTTP or stdio transport for Claude Code, Cursor, and other MCP clients |
+| MCP server | 9 tools over Streamable HTTP or stdio for Claude Code, Cursor, and other MCP clients |
 | Web UI | Search, repository browser, interactive call graph, service monitor, and a management page for uploads, indexing, and deletion |
 | Corpus management | Collect GitHub repositories by language and topic, upload archives, index new projects, and remove projects with their index shards |
 | Offline workflow | A Windows downloader can scan GitHub on an internet-connected machine and carry `repos/` + `manifest.json` into an air-gapped deployment |
@@ -25,25 +82,9 @@ The MCP server in this snapshot reports version `1.6.0`. Treat the HTTP and MCP 
 
 ## Architecture
 
-```text
-GitHub / local archives
-        │
-        │  scripts/collect.py or Web UI upload
-        ▼
-   repos/  (shallow clones, owner__repo)
-        │
-        ├── zoekt-git-index ──► data/zoekt-index ──► zoekt-webserver :6070
-        │
-        ├── zoekt-graph build ─► data/graph.db ────► zoekt-graph      :6110
-        │
-        └── scripts/build_project_index.py ─► data/projects.json
-                                             │
-                                             ▼
-                                     zoekt-mcp :6080  (/mcp, /metrics)
-                                             │
-                                             ▼
-                                     zoekt-ui  :6090  (search, graph, monitor, manage)
-```
+![RepoReef architecture: Git repositories flow through Zoekt indexing, a tree-sitter call graph, and a project index into four services that serve developers and AI agents](docs/assets/architecture.svg)
+
+Repositories are collected into `repos/` (shallow Git clones named `owner__repo`), then three indexes are built: Zoekt trigram shards for text search, a SQLite call graph from tree-sitter, and `projects.json` for project discovery.
 
 The four services are independent Go binaries:
 
@@ -148,13 +189,17 @@ Zoekt indexing requires the repository's `.git` directory. If you add repositori
 
 ## Use the web UI
 
+![RepoReef web UI searching a sample library for backoff](docs/assets/ui-search.png)
+
+The bundled UI searching a three-repository sample library created for this screenshot, not shipped with the repository. UI strings are Chinese-only in this snapshot, and the sidebar still shows the legacy `GOOD_PROJECT` brand; the services behind it are the ones described above.
+
 - **Search**: query syntax includes `sym:Name`, `repo:name`, `lang:go`, `file:pattern`, quoted phrases, regular expressions, and `-term` exclusion. The scope selector limits results to code or documentation.
 - **Repositories**: browse indexed repositories and filter by name.
 - **Graph**: enter a repository and a symbol, or first look up where the symbol is defined. The graph is always scoped to one repository; the same function name in another repository is a different function.
 - **Monitor**: shows the health and basic metrics of Zoekt, the graph service, and the MCP server.
 - **Manage**: upload project archives, build indexes for unindexed projects, delete projects, and rebuild the graph for one repository. These actions require the management login.
 
-The bundled UI strings are currently Chinese-only. The HTTP APIs and MCP tool descriptions are mostly English.
+The HTTP APIs and MCP tool descriptions are mostly English.
 
 ### Uploading projects
 
@@ -319,7 +364,8 @@ The Web UI upload path is an alternative for small additions. Upload an archive 
 │   ├── PRD_v1.5.md             # Historical design notes (not a roadmap)
 │   ├── SPEC_v1.5.md            # Historical technical design
 │   ├── PLAN_v1.5.md            # Historical implementation plan
-│   └── README.original.md      # Preserved pre-rename README
+│   ├── README.original.md      # Preserved pre-rename README
+│   └── assets/                 # Architecture diagram and UI screenshot
 ├── repos/                      # Created at runtime: shallow clones
 └── data/                       # Created at runtime: indexes, graph, token
 ```
@@ -351,6 +397,8 @@ Zoekt indexes are sharded per repository. `scripts/incremental_index.sh` only pr
 **Why is `find_projects` empty?** It needs `data/projects.json`, which `scripts/build_project_index.py` builds from `manifest.json` and cloned repositories. Code search and graph queries do not depend on it.
 
 **Why does `find_callers` require a repository?** Calls are resolved syntactically and stored per repository. The same name in two repositories is not treated as the same function, and cross-repository aggregation is intentionally unsupported.
+
+**Does it use semantic or vector search?** No. RepoReef matches lexical tokens and regular expressions with Zoekt, and structural relationships with tree-sitter. `search_code` re-ranks those matches with symbol definitions and repository stars; there are no embeddings or vector indexes.
 
 **Which languages are in the graph?** Go, Python, JavaScript, TypeScript, TSX, Java, C, C++, Rust, C#, Ruby, and PHP. Other languages can still be searched as text.
 

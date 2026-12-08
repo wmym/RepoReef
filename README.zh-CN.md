@@ -1,12 +1,69 @@
 # RepoReef
 
-**GoodProjectBackup** — 一个安放优秀项目的精选代码库：自托管全文搜索、调用图谱、项目发现，以及面向 AI 编码助手的 MCP 服务。
+**GoodProjectBackup** — 面向 AI 编码助手的自托管外部代码参考库。
 
-RepoReef（原名 Good Project）把一组精选 Git 仓库变成一个私有代码参考库。它用 [Zoekt](https://github.com/sourcegraph/zoekt) 建全文索引，用 tree-sitter 提取符号与调用关系，并通过 Web UI、HTTP API 和 Model Context Protocol（MCP）服务对外提供检索能力。
+[![Release](https://img.shields.io/github/v/release/wmym/RepoReef?style=flat-square&color=f0a63c)](https://github.com/wmym/RepoReef/releases)
+[![Go 1.25+](https://img.shields.io/badge/Go-1.25%2B-00ADD8?style=flat-square&logo=go&logoColor=white)](services/zoekt-graph/go.mod)
+[![MCP: 9 tools](https://img.shields.io/badge/MCP-9%20tools-6E56CF?style=flat-square)](#mcp-工具)
+[![License: pending](https://img.shields.io/badge/License-pending-lightgrey?style=flat-square)](#许可证)
 
-它适合希望维护自己的高质量开源代码库、供团队或 AI 编码助手查阅，同时又不把源码交给托管服务的场景。
+> **给你正在使用的 coding agent 一个私有、可检索的参考代码库：由你挑选的仓库，通过 9 个 MCP 工具直接调用。**
 
-本仓库**不包含代码语料**。需要先选择要采集的仓库（或上传自己的仓库），再构建索引。
+- **精选，而非全网抓取。** 收录哪些仓库由你决定；RepoReef 在本地建索引，不附带任何语料。
+- **检索 + 结构。** Zoekt trigram 负责文本与正则搜索，tree-sitter 调用图提供定义、调用者与被调用者，项目索引负责在库内发现项目。
+- **Agent 可直接接入。** 9 个 MCP 工具支持 Streamable HTTP 与 stdio，可接 Claude Code、Cursor 和自建 agent；同时保留 HTTP API 与 Web UI 供人使用。
+
+RepoReef（原名 Good Project）把一组手工挑选的 Git 仓库变成外部参考层。它不是又一个通用代码搜索引擎，也不使用语义或向量检索：搜索是词法的（Zoekt trigram）和结构的（tree-sitter 调用图）。把你信任的代码放进来，再让 agent 回答：这些项目是怎么解决眼前这个问题的？
+
+它补足 codegraph 类工具：后者解释你自己的代码库，RepoReef 回答另一个问题——可信的外部项目是怎么做的。
+
+## 为什么需要它
+
+多数代码智能工具回答的是“我已有的代码”相关的问题。RepoReef 回答的是“我特意引入作为参考的代码”相关的问题。
+
+| | RepoReef | codegraph / 代码搜索类工具 | GitHub 代码搜索 | Sourcegraph |
+| --- | --- | --- | --- | --- |
+| 回答的问题 | “可信的项目是怎么解决这个问题的？” | “这个代码库是怎么运作的？” | “这段字符串在 GitHub 上出现在哪？” | “这个符号在我们组织内被谁使用？” |
+| 语料 | 你挑选的仓库 | 通常是你正在开发的仓库 | 公开的 GitHub | 组织的仓库 |
+| 结构 | trigram 文本搜索 + 按仓库的 tree-sitter 调用图 | 单个项目的符号、引用与影响分析 | 文本与正则匹配 | 代码智能、引用与搜索 |
+| Agent 接入 | 9 个 MCP 工具，Streamable HTTP 或 stdio | 编辑器与 CLI 集成 | Web UI 与 REST API | API 与企业集成 |
+| 部署 | 自托管，源码不出内网 | 通常本地 | 托管 | 自托管或托管企业版 |
+
+**与 codegraph / 代码搜索类工具的区别。** 它们最擅长回答关于你自己仓库的问题：找符号、列调用者、评估影响面。RepoReef 不替代那套索引，而是给 agent 第二份语料——你信任的外部项目——并且调用图始终按仓库隔离，因为一个项目里的 `Parse` 和另一个项目里的 `Parse` 不是同一个函数。
+
+**与 GitHub 代码搜索的区别。** GitHub 搜索范围广、托管、以文本为先；它不提供本地精选语料，也没有可按仓库查询的调用图，其 API 并不是围绕 agent 的参考阅读流程设计的。RepoReef 可以索引从 GitHub 采集的仓库，但搜索、排序和项目发现都留在你的机器上。
+
+**与 Sourcegraph 的区别。** Sourcegraph 面向大型组织内部代码的导航，强调深度代码智能与企业级管控。RepoReef 的范围更小：一个刻意维护的参考仓库集合，打包成容易挂到 coding agent 上的 MCP-native 层。两者服务不同的语料和不同的问题。
+
+## 使用场景
+
+- **给 agent 找参考实现。** Agent 用 `find_projects` 缩小仓库范围，用 `search_docs` 理解设计思路，再用 `search_code` 取出实现。它读外部代码的方式，和读你的代码一样。
+- **对比不同项目如何使用同一套 API。** 在 Go、Python、TypeScript 仓库中搜索同一种写法；`repo:`、`lang:`、`file:` 过滤能把结果收窄。适合 retry/backoff、context 取消、连接池等模式。
+- **构建团队私有参考库。** 收录内部镜像、vendor fork 或历史项目，再通过 MCP 暴露，不把源码发给托管服务。语料就是 `repos/` 里放的内容。
+- **按主题完整阅读。** `read_topic` 生成跨仓库的有序阅读清单，`search_docs` 先找设计文档与 README，再进入代码。
+- **在单个项目内跟踪调用链。** `file_outline` 概括文件结构，`get_file` 读取指定行段，`find_callers` / `find_callees` 沿该仓库的调用图前后追踪。
+- **内网 / 离线环境。** 用 `services/zoekt-downloader/` 在有外网的 Windows 机器上采集仓库，把 `repos/` 与 `manifest.json` 带入内网，再在本地建索引。
+
+### Agent 会拿到什么
+
+下面是截图中样例库返回的一次 `search_code` 结果（stdio 传输，`query: "backoff"`，请求 3 条结果），内容有截断：
+
+```text
+query: backoff | showing 3 files, 8 matched lines | ranked by: zoekt + symbol-definition (RRF)
+
+### go-retry-backoff / backoff.go (Go)
+  L1: // Package retry provides exponential backoff helpers for Go services.
+  L26: // Backoff returns the delay before the given attempt (0-based).
+  L28: func (p Policy) Backoff(attempt int) time.Duration {
+  L43: // Sleep waits for the backoff delay of the given attempt or until done closes.
+  L45:   timer := time.NewTimer(p.Backoff(attempt))
+
+### ts-fetch-client / src/retry.ts (TypeScript)
+  L15: export function backoffDelay(attempt: number, opts: RetryOptions = DEFAULTS): number {
+  L48:     await sleep(backoffDelay(attempt, options), init.signal ?? undefined);
+```
+
+随后 agent 可以调用 `get_file` 读取完整源码，或用 `find_callers` 查看符号在该仓库中的调用位置。
 
 ## 功能
 
@@ -15,7 +72,7 @@ RepoReef（原名 Good Project）把一组精选 Git 仓库变成一个私有代
 | 全文与正则搜索 | Zoekt trigram 索引，支持 `sym:`、`repo:`、`lang:`、`file:` 查询；UI 可切换全部 / 仅代码 / 仅文档 |
 | 代码图谱 | tree-sitter 解析 12 种语言的定义、调用和导入，写入 SQLite；支持查调用者、被调用者、文件大纲和仓库符号地图 |
 | 项目发现 | `find_projects` 按 README、描述、topic 和 star 排序，先帮 agent 选参考项目，再读代码 |
-| MCP 服务 | 支持 Streamable HTTP 与 stdio，可接入 Claude Code、Cursor 等 MCP 客户端 |
+| MCP 服务 | 9 个工具，支持 Streamable HTTP 与 stdio，可接入 Claude Code、Cursor 等 MCP 客户端 |
 | Web UI | 搜索、仓库浏览、交互式调用图、服务监控，以及上传 / 建索引 / 删除的管理页 |
 | 语料管理 | 按语言与方向采集 GitHub 项目，上传压缩包，给新项目建索引，删除项目及其索引分片 |
 | 离线流程 | Windows 下载工具可在有外网的机器上扫描 GitHub，把 `repos/` 与 `manifest.json` 带入内网 |
@@ -25,25 +82,9 @@ RepoReef（原名 Good Project）把一组精选 Git 仓库变成一个私有代
 
 ## 架构
 
-```text
-GitHub / 本地压缩包
-        │
-        │  scripts/collect.py 或 Web UI 上传
-        ▼
-   repos/  （浅克隆，owner__repo）
-        │
-        ├── zoekt-git-index ──► data/zoekt-index ──► zoekt-webserver :6070
-        │
-        ├── zoekt-graph build ─► data/graph.db ────► zoekt-graph      :6110
-        │
-        └── scripts/build_project_index.py ─► data/projects.json
-                                             │
-                                             ▼
-                                     zoekt-mcp :6080  （/mcp、/metrics）
-                                             │
-                                             ▼
-                                     zoekt-ui  :6090  （搜索、图谱、监控、管理）
-```
+![RepoReef 架构：Git 仓库经 Zoekt 索引、tree-sitter 调用图和项目索引，进入四个服务，再面向开发者与 AI agent](docs/assets/architecture.svg)
+
+仓库先采集到 `repos/`（按 `owner__repo` 命名的浅克隆），再构建三类索引：用于文本搜索的 Zoekt trigram 分片、由 tree-sitter 生成的 SQLite 调用图，以及供项目发现使用的 `projects.json`。
 
 四个服务都是独立的 Go 二进制：
 
@@ -148,13 +189,17 @@ Zoekt 索引要求仓库保留 `.git` 目录。手工添加仓库时，`find_pro
 
 ## 使用 Web UI
 
+![RepoReef Web UI 搜索 backoff 的样例库](docs/assets/ui-search.png)
+
+这是内置 UI 在三个仓库的样例库上的检索效果；样例库只为截图创建，不随仓库提供。当前 UI 文案为中文，侧栏仍显示旧品牌 `GOOD_PROJECT`；背后的服务与上文章节描述一致。
+
 - **搜索**：支持 `sym:Name`、`repo:name`、`lang:go`、`file:pattern`、精确短语、正则和 `-term` 排除；可切换全部 / 仅代码 / 仅文档。
 - **仓库**：浏览已索引仓库，按名称过滤。
 - **图谱**：输入仓库与符号，或先查符号定义位置。调用图始终锁定在单个仓库内；不同仓库里的同名函数不是同一个函数。
 - **监控**：查看 Zoekt、图谱服务和 MCP 服务的健康状态与基础指标。
 - **管理**：上传项目压缩包、为未索引项目建索引、删除项目、重建单个仓库的图谱；这些操作需要管理登录。
 
-当前 UI 文案为中文。HTTP API 与 MCP 工具描述以英文为主。
+HTTP API 与 MCP 工具描述以英文为主。
 
 ### 上传项目
 
@@ -319,7 +364,8 @@ docker compose -f deploy/docker-compose.yml restart graph
 │   ├── PRD_v1.5.md             # 历史设计笔记（不是路线图）
 │   ├── SPEC_v1.5.md            # 历史技术设计
 │   ├── PLAN_v1.5.md            # 历史实施计划
-│   └── README.original.md      # 改名前的 README 存档
+│   ├── README.original.md      # 改名前的 README 存档
+│   └── assets/                 # 架构图与 UI 截图
 ├── repos/                      # 运行时生成：浅克隆仓库
 └── data/                       # 运行时生成：索引、图谱、管理密码
 ```
@@ -351,6 +397,8 @@ Zoekt 按仓库分片。`scripts/incremental_index.sh` 只处理没有分片的�
 **为什么 `find_projects` 没有结果？** 它依赖 `data/projects.json`，由 `scripts/build_project_index.py` 从 `manifest.json` 和已克隆仓库生成。代码搜索与图谱不依赖它。
 
 **为什么 `find_callers` 必须传 repo？** 调用关系是按仓库做语法解析并存储的；不同仓库的同名函数不会被当成同一个函数，跨仓库聚合是有意不支持的。
+
+**使用语义或向量检索吗？** 不使用。RepoReef 用 Zoekt 做词法与正则匹配，用 tree-sitter 表达能力与调用关系；`search_code` 再用符号定义和仓库 star 对结果重排，不涉及 embedding 或向量索引。
 
 **图谱支持哪些语言？** Go、Python、JavaScript、TypeScript、TSX、Java、C、C++、Rust、C#、Ruby、PHP。其他语言仍可作为文本搜索。
 
