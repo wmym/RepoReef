@@ -193,6 +193,8 @@ Zoekt indexing requires the repository's `.git` directory. If you add repositori
 
 The bundled UI searching a three-repository sample library created for this screenshot, not shipped with the repository. UI strings are Chinese-only in this snapshot; the services behind it are the ones described above.
 
+**Promo video:** [RepoReef-promo-1080p.mp4](https://github.com/wmym/RepoReef/releases/download/v0.1.2/RepoReef-promo-1080p.mp4) — 43 s, 1080p, silent.
+
 - **Search**: query syntax includes `sym:Name`, `repo:name`, `lang:go`, `file:pattern`, quoted phrases, regular expressions, and `-term` exclusion. The scope selector limits results to code or documentation.
 - **Repositories**: browse indexed repositories and filter by name.
 - **Graph**: enter a repository and a symbol, or first look up where the symbol is defined. The graph is always scoped to one repository; the same function name in another repository is a different function.
