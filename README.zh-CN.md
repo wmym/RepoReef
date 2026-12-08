@@ -5,7 +5,7 @@
 [![Release](https://img.shields.io/github/v/release/wmym/RepoReef?style=flat-square&color=f0a63c)](https://github.com/wmym/RepoReef/releases)
 [![Go 1.26+](https://img.shields.io/badge/Go-1.26%2B-00ADD8?style=flat-square&logo=go&logoColor=white)](services/zoekt-graph/go.mod)
 [![MCP: 9 tools](https://img.shields.io/badge/MCP-9%20tools-6E56CF?style=flat-square)](#mcp-工具)
-[![License: pending](https://img.shields.io/badge/License-pending-lightgrey?style=flat-square)](#许可证)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
 > **给你正在使用的 coding agent 一个私有、可检索的参考代码库：由你挑选的仓库，通过 9 个 MCP 工具直接调用。**
 
@@ -409,7 +409,7 @@ Zoekt 按仓库分片。`scripts/incremental_index.sh` 只处理没有分片的�
 
 **为什么 Docker 构建使用国内镜像？** `deploy/Dockerfile.indexer` 和服务 Dockerfile 设置了 `GOPROXY=https://goproxy.cn,direct`，并把 Debian APT 源替换为清华镜像。网络不在国内或需要其他镜像时，请修改这些行。
 
-**为什么没有 `LICENSE` 文件？** 原 README 和 `services/zoekt-mcp/main.go` 声明 Apache-2.0，但本快照没有 `LICENSE` 文件。发布或接受贡献前请补上。
+**RepoReef 使用什么许可证？** MIT，全文见 [LICENSE](LICENSE)。
 
 **有自动化测试吗？** 本快照没有测试套件或 CI 配置。仓库中有手工冒烟脚本（`scripts/test_*.sh`、`scripts/test_*.ps1`、`scripts/verify_*.sh`）；请运行与改动相关的脚本，并在 PR 中说明验证结果。`make check` 会编译 Python 脚本并检查 Shell 语法。
 
@@ -425,11 +425,11 @@ Zoekt 按仓库分片。`scripts/incremental_index.sh` 只处理没有分片的�
 
 请构建改动涉及的服务并运行相关冒烟检查。新增图谱语言改 `services/zoekt-graph/langs.go`；新增 MCP 工具改 `services/zoekt-mcp/main.go`；UI 改动改 `services/zoekt-ui/main.go` 与 `services/zoekt-ui/static/`。
 
-项目声明 Apache-2.0，但尚未附带 `LICENSE` 文件。接受外部贡献前请先补上许可证，避免贡献条款不明确。
+贡献按 MIT License 接受，详见 [LICENSE](LICENSE)。
 
 ## 许可证
 
-原 README 和 `services/zoekt-mcp/main.go` 声明 Apache-2.0，但仓库目前没有 `LICENSE` 文件。**许可证状态：待添加。** 发布前请补上 Apache-2.0 许可证正文。
+RepoReef 以 MIT License 发布，全文见 [LICENSE](LICENSE)。
 
 第三方依赖保留各自许可证，包括 Zoekt（Apache-2.0）、go-tree-sitter（MIT）、mcp-go（MIT）以及 `zoekt-graph` 使用的 SQLite 驱动。
 

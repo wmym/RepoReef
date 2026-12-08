@@ -10,7 +10,7 @@
 //   - Streamable HTTP: 设置环境变量 ZOEKT_MCP_HTTP_ADDR (如 ":6080") 启用，
 //     端点为 http://host:port/mcp，供团队多人远程使用
 //
-// 许可证: Apache-2.0 (依赖 mark3labs/mcp-go 为 MIT)
+// 许可证: MIT (依赖 mark3labs/mcp-go 为 MIT)
 package main
 
 import (

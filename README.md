@@ -5,7 +5,7 @@
 [![Release](https://img.shields.io/github/v/release/wmym/RepoReef?style=flat-square&color=f0a63c)](https://github.com/wmym/RepoReef/releases)
 [![Go 1.26+](https://img.shields.io/badge/Go-1.26%2B-00ADD8?style=flat-square&logo=go&logoColor=white)](services/zoekt-graph/go.mod)
 [![MCP: 9 tools](https://img.shields.io/badge/MCP-9%20tools-6E56CF?style=flat-square)](#mcp-tools)
-[![License: pending](https://img.shields.io/badge/License-pending-lightgrey?style=flat-square)](#license)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
 > **Give your coding agent a private, searchable library of reference code — the repositories you trust, exposed as 9 MCP tools.**
 
@@ -409,7 +409,7 @@ Zoekt indexes are sharded per repository. `scripts/incremental_index.sh` only pr
 
 **Why do the Docker builds use China mirrors?** `deploy/Dockerfile.indexer` and the service Dockerfiles set `GOPROXY=https://goproxy.cn,direct` and replace Debian's APT mirror with a Tsinghua mirror. Change those lines if your network is outside China or you need a different mirror.
 
-**Why is there no `LICENSE` file?** The original README and `services/zoekt-mcp/main.go` declare Apache-2.0, but this snapshot does not contain a `LICENSE` file. Add one before publishing or accepting contributions.
+**What license is RepoReef under?** MIT. The full text is in [LICENSE](LICENSE).
 
 **Are there automated tests?** This snapshot has no test suite or CI configuration. The repository includes manual smoke scripts (`scripts/test_*.sh`, `scripts/test_*.ps1`, `scripts/verify_*.sh`); run the ones relevant to your change and describe the verification in your pull request. `make check` compiles the Python scripts and syntax-checks the shell scripts.
 
@@ -425,11 +425,11 @@ Issues and pull requests are welcome. Keep changes scoped, and do not commit:
 
 Build the service you changed and run the relevant smoke checks. For new graph languages, extend `services/zoekt-graph/langs.go`; for MCP tools, extend `services/zoekt-mcp/main.go`; for UI changes, edit `services/zoekt-ui/main.go` and `services/zoekt-ui/static/`.
 
-The project declares Apache-2.0 but does not yet ship a `LICENSE` file. Add the license file before accepting external contributions so the contribution terms are unambiguous.
+Contributions are accepted under the MIT License; see [LICENSE](LICENSE).
 
 ## License
 
-Apache-2.0 is declared in the original README and in `services/zoekt-mcp/main.go`, but the repository does not include a `LICENSE` file yet. **License status: pending.** Add the Apache-2.0 license text before publishing.
+RepoReef is released under the MIT License. The full text is in [LICENSE](LICENSE).
 
 Third-party dependencies keep their own licenses, including Zoekt (Apache-2.0), go-tree-sitter (MIT), mcp-go (MIT), and the SQLite driver used by `zoekt-graph`.
 

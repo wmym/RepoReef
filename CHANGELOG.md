@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. This project does not yet follow a strict semantic-versioning policy for the service binaries; release tags describe the repository snapshot.
 
+## Unreleased
+
+### Added
+
+- MIT license (`LICENSE`, Copyright (c) 2026 wmym).
+
 ## v0.1.2 - 2026-12-08
 
 ### Changed
